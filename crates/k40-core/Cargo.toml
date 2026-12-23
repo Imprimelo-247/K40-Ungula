@@ -1,0 +1,17 @@
+[package]
+name = "k40-core"
+description = "Core library of K40 Whisperer, ported to Rust"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+flate2.workspace = true
+resvg.workspace = true
+serde.workspace = true
+usvg.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

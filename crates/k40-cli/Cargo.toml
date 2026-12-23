@@ -1,0 +1,20 @@
+[package]
+name = "k40-cli"
+description = "Command line tool for K40 laser cutters (Rust port of K40 Whisperer)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "k40"
+path = "src/main.rs"
+
+[dependencies]
+k40-core.workspace = true
+k40-usb.workspace = true
+k40-i18n.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true

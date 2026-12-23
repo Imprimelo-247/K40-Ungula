@@ -1,0 +1,24 @@
+1 ICON "k40-ungula.ico"
+
+1 VERSIONINFO
+FILEVERSION 0,1,0,0
+PRODUCTVERSION 0,1,0,0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040A04B0"
+    BEGIN
+      VALUE "FileDescription", "K40 \332ngula"
+      VALUE "ProductName", "K40 \332ngula"
+      VALUE "FileVersion", "0.1.0"
+      VALUE "ProductVersion", "0.1.0"
+      VALUE "InternalName", "k40-ungula"
+      VALUE "OriginalFilename", "k40-ungula.exe"
+      VALUE "LegalCopyright", "GPL-3.0-or-later"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x040A, 1200
+  END
+END

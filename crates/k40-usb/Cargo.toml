@@ -1,0 +1,16 @@
+[package]
+name = "k40-usb"
+description = "USB communication with K40 laser cutters (Rust port of K40 Whisperer nano_library)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+k40-i18n.workspace = true
+nusb.workspace = true
+
+[dev-dependencies]
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,1947 @@
+[
+ {
+  "name": "rect_mm",
+  "ecoords": [
+   [
+    0.0,
+    0.0,
+    1
+   ],
+   [
+    20.0,
+    0.0,
+    1
+   ],
+   [
+    20.0,
+    10.0,
+    1
+   ],
+   [
+    0.0,
+    10.0,
+    1
+   ],
+   [
+    0.0,
+    0.0,
+    1
+   ]
+  ],
+  "opts": {
+   "start_x": 0.0,
+   "start_y": 0.0,
+   "units": "mm",
+   "feed": 20.0,
+   "board_name": "LASER-M2",
+   "raster_step": 0.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 0.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "CV1752241021000191NRBS1EDBzzzvLz139TzzzvRz139UFNSE"
+ },
+ {
+  "name": "diagonals_in",
+  "ecoords": [
+   [
+    0.1,
+    0.1,
+    1
+   ],
+   [
+    0.4,
+    0.15,
+    1
+   ],
+   [
+    0.4,
+    0.5,
+    2
+   ],
+   [
+    0.15,
+    0.5,
+    2
+   ],
+   [
+    0.3,
+    0.3,
+    3
+   ],
+   [
+    0.31,
+    0.3,
+    4
+   ],
+   [
+    0.31,
+    0.31,
+    4
+   ],
+   [
+    -0.12,
+    0.2,
+    5
+   ],
+   [
+    -0.25,
+    0.07,
+    5
+   ],
+   [
+    -0.25,
+    -0.03,
+    6
+   ]
+  ],
+  "opts": {
+   "start_x": 0.0,
+   "start_y": 0.0,
+   "units": "in",
+   "feed": 15.0,
+   "board_name": "LASER-M2",
+   "raster_step": 0.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 0.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "CV1552131016001079L100B100NLBS1EDBcMaBdMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBcUTcLcTNLz092BcSEDT250UTcLcTNR203B153SETcLcTNRcBmSEDLjUTcLcBNR113Tz172SEDM130UTcLcTNR103BcSETcLcTNL|bB253SEFNSE"
+ },
+ {
+  "name": "diagonals_start",
+  "ecoords": [
+   [
+    0.1,
+    0.1,
+    1
+   ],
+   [
+    0.4,
+    0.15,
+    1
+   ],
+   [
+    0.4,
+    0.5,
+    2
+   ],
+   [
+    0.15,
+    0.5,
+    2
+   ],
+   [
+    0.3,
+    0.3,
+    3
+   ],
+   [
+    0.31,
+    0.3,
+    4
+   ],
+   [
+    0.31,
+    0.31,
+    4
+   ],
+   [
+    -0.12,
+    0.2,
+    5
+   ],
+   [
+    -0.25,
+    0.07,
+    5
+   ],
+   [
+    -0.25,
+    -0.03,
+    6
+   ]
+  ],
+  "opts": {
+   "start_x": 0.05,
+   "start_y": 0.02,
+   "units": "in",
+   "feed": 15.0,
+   "board_name": "LASER-M2",
+   "raster_step": 0.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 0.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "CV1552131016001079L080B|yNLBS1EDBcMaBdMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBcUTcLcTNLz092BcSEDT250UTcLcTNR203B153SETcLcTNRcBmSEDLjUTcLcBNR113Tz172SEDM130UTcLcTNR103BcSETcLcTNL|vBz|wSEFNSE"
+ },
+ {
+  "name": "diagonals_rapid",
+  "ecoords": [
+   [
+    0.1,
+    0.1,
+    1
+   ],
+   [
+    0.4,
+    0.15,
+    1
+   ],
+   [
+    0.4,
+    0.5,
+    2
+   ],
+   [
+    0.15,
+    0.5,
+    2
+   ],
+   [
+    0.3,
+    0.3,
+    3
+   ],
+   [
+    0.31,
+    0.3,
+    4
+   ],
+   [
+    0.31,
+    0.31,
+    4
+   ],
+   [
+    -0.12,
+    0.2,
+    5
+   ],
+   [
+    -0.25,
+    0.07,
+    5
+   ],
+   [
+    -0.25,
+    -0.03,
+    6
+   ]
+  ],
+  "opts": {
+   "start_x": 0.02,
+   "start_y": 0.07,
+   "units": "in",
+   "feed": 100.0,
+   "board_name": "LASER-M2",
+   "raster_step": 0.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 120.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "CV2212503101000007NLBS1EReTe@NSECV2232513121000005NRBS1EULeBeL|eB080ReTe@NSECV2212503101000007NRBS1EULeBeDBcMaBdMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBeMaBcUReTe@NSECV2232513121000005NRBS1EULeBeLz095ReTe@NSECV2212503101000007NRBS1EULeBeDT250UReTe@NSECV2232513121000005NRBS1EULeBeR200B150ReTe@NSECV2212503101000007NRBS1EULeBeReTe@NSECV2232513121000005NRBS1EULeBeBjReTe@NSECV2212503101000007NRBS1EULeBeDLjUReTe@NSECV2232513121000005NRBS1EULeBeR110Tz175ReTe@NSECV2212503101000007NRBS1EULeBeDTRM130UReTe@NSECV2232513121000005NRBS1EULeBeR105Te@NSECV2212503101000007NRBS1EULeBeReTe@NSECV2232513121000005NRBS1EULeBeL100BzoReTe@NSECV2212503101000007NRBS1EULeBeFNSE"
+ },
+ {
+  "name": "rect_slow_rapid",
+  "ecoords": [
+   [
+    0.0,
+    0.0,
+    1
+   ],
+   [
+    0.3,
+    0.0,
+    1
+   ],
+   [
+    0.3,
+    0.2,
+    1
+   ],
+   [
+    0.0,
+    0.2,
+    1
+   ],
+   [
+    0.0,
+    0.0,
+    1
+   ]
+  ],
+  "opts": {
+   "start_x": 0.0,
+   "start_y": 0.0,
+   "units": "in",
+   "feed": 8.0,
+   "board_name": "LASER-M2",
+   "raster_step": 0.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 60.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "CV0851751009004092NRBS1EReTe@NSECV2152462061000021NRBS1EULeBeReTe@NSECV0851751009004092NRBS1EULeBeDBz|tL200Tz|tR200UReTe@NSECV2152462061000021NRBS1EULeBeReTe@NSECV0851751009004092NRBS1EULeBeFNSE"
+ },
+ {
+  "name": "rect_flip",
+  "ecoords": [
+   [
+    0.0,
+    0.0,
+    1
+   ],
+   [
+    0.3,
+    0.0,
+    1
+   ],
+   [
+    0.3,
+    0.2,
+    1
+   ],
+   [
+    0.0,
+    0.2,
+    1
+   ],
+   [
+    0.0,
+    0.0,
+    1
+   ]
+  ],
+  "opts": {
+   "start_x": 0.1,
+   "start_y": 0.05,
+   "units": "in",
+   "feed": 25.4,
+   "board_name": "LASER-M2",
+   "raster_step": 0.0,
+   "flip_x_offset": 0.5,
+   "rapid_feed_rate": 0.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "CV1881681026000121R|yBz145NRBS1EDTz|tL200Bz|tR200UTcLcBNL|vTz142SEFNSE"
+ },
+ {
+  "name": "rect_fast_feed",
+  "ecoords": [
+   [
+    0.0,
+    0.0,
+    1
+   ],
+   [
+    0.6,
+    0.0,
+    1
+   ],
+   [
+    0.6,
+    0.4,
+    1
+   ],
+   [
+    0.0,
+    0.4,
+    1
+   ],
+   [
+    0.0,
+    0.0,
+    1
+   ]
+  ],
+  "opts": {
+   "start_x": 0.0,
+   "start_y": 0.0,
+   "units": "in",
+   "feed": 200.0,
+   "board_name": "LASER-M2",
+   "raster_step": 0.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 0.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "CV2252534128000003NRBS1EDBzz090Lz145Tzz090Rz145UFNSE"
+ },
+ {
+  "name": "rect_no_laser",
+  "ecoords": [
+   [
+    0.0,
+    0.0,
+    1
+   ],
+   [
+    0.2,
+    0.0,
+    1
+   ],
+   [
+    0.2,
+    0.1,
+    1
+   ],
+   [
+    0.0,
+    0.1,
+    1
+   ],
+   [
+    0.0,
+    0.0,
+    1
+   ]
+  ],
+  "opts": {
+   "start_x": 0.0,
+   "start_y": 0.0,
+   "units": "in",
+   "feed": 12.0,
+   "board_name": "LASER-M2",
+   "raster_step": 0.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 0.0,
+   "use_laser": false
+  },
+  "strip_redundant": false,
+  "expected": "CV1352021013002003NRBS1EB200L100T200R100FNSE"
+ },
+ {
+  "name": "rect_board_m",
+  "ecoords": [
+   [
+    0.0,
+    0.0,
+    1
+   ],
+   [
+    0.2,
+    0.0,
+    1
+   ],
+   [
+    0.2,
+    0.1,
+    1
+   ],
+   [
+    0.0,
+    0.1,
+    1
+   ],
+   [
+    0.0,
+    0.0,
+    1
+   ]
+  ],
+  "opts": {
+   "start_x": 0.0,
+   "start_y": 0.0,
+   "units": "in",
+   "feed": 12.0,
+   "board_name": "LASER-M",
+   "raster_step": 0.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 0.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "CV1352021NRBS1EDB200L100T200R100UFNSE"
+ },
+ {
+  "name": "rect_board_b2",
+  "ecoords": [
+   [
+    0.0,
+    0.0,
+    1
+   ],
+   [
+    0.2,
+    0.0,
+    1
+   ],
+   [
+    0.2,
+    0.1,
+    1
+   ],
+   [
+    0.0,
+    0.1,
+    1
+   ],
+   [
+    0.0,
+    0.0,
+    1
+   ]
+  ],
+  "opts": {
+   "start_x": 0.0,
+   "start_y": 0.0,
+   "units": "in",
+   "feed": 12.0,
+   "board_name": "LASER-B2",
+   "raster_step": 0.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 0.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "CV0521321013004006NRBS1EDB200L100T200R100UFNSE"
+ },
+ {
+  "name": "gcode",
+  "ecoords": [
+   [
+    0.0,
+    0.0,
+    1,
+    600.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0,
+    1,
+    600.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.5,
+    1,
+    900.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.5,
+    2,
+    900.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    2,
+    900.0,
+    0.0
+   ],
+   [
+    1.5,
+    1.0,
+    2,
+    1200.0,
+    0.0
+   ],
+   [
+    1.5,
+    1.5,
+    3,
+    450.0,
+    1.0
+   ]
+  ],
+  "opts": {
+   "start_x": 0.0,
+   "start_y": 0.0,
+   "units": "in",
+   "feed": null,
+   "board_name": "LASER-M2",
+   "raster_step": 0.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 0.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "CV1722241020000211NRBS1EDBzzz235UUReTe@NSECV1722241020000211NRBS1EULeBeDDLz245ULz245ReTe@NSECV1722241020000211NRBS1EULeBeBz245TcLcTNLz242BcSETcLcBNRzzzzz228Tzzzzz222SEFNSE"
+ },
+ {
+  "name": "gcode_mm",
+  "ecoords": [
+   [
+    0.0,
+    0.0,
+    1,
+    600.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.0,
+    1,
+    600.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.5,
+    1,
+    900.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.5,
+    2,
+    900.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    2,
+    900.0,
+    0.0
+   ],
+   [
+    1.5,
+    1.0,
+    2,
+    1200.0,
+    0.0
+   ],
+   [
+    1.5,
+    1.5,
+    3,
+    450.0,
+    1.0
+   ]
+  ],
+  "opts": {
+   "start_x": 0.0,
+   "start_y": 0.0,
+   "units": "mm",
+   "feed": null,
+   "board_name": "LASER-M2",
+   "raster_step": 0.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 0.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "CV1722241020000211NRBS1EDB|nUUReTe@NSECV1722241020000211NRBS1EULeBeDDLtULsReTe@NSECV1722241020000211NRBS1EULeBeBtTcLcTNLqBcSETcLcBNR062T056SEFNSE"
+ },
+ {
+  "name": "raster_down",
+  "ecoords": [
+   [
+    0.0,
+    0.03,
+    2
+   ],
+   [
+    0.02,
+    0.03,
+    2
+   ],
+   [
+    0.11,
+    0.03,
+    3
+   ],
+   [
+    0.15,
+    0.03,
+    3
+   ],
+   [
+    0.26,
+    0.03,
+    4
+   ],
+   [
+    0.32,
+    0.03,
+    4
+   ],
+   [
+    0.35,
+    0.03,
+    5
+   ],
+   [
+    0.42,
+    0.03,
+    5
+   ],
+   [
+    0.05,
+    0.024,
+    6
+   ],
+   [
+    0.08,
+    0.024,
+    6
+   ],
+   [
+    0.18,
+    0.024,
+    7
+   ],
+   [
+    0.23,
+    0.024,
+    7
+   ],
+   [
+    0.35,
+    0.024,
+    8
+   ],
+   [
+    0.42,
+    0.024,
+    8
+   ],
+   [
+    0.0,
+    0.018,
+    9
+   ],
+   [
+    0.02,
+    0.018,
+    9
+   ],
+   [
+    0.11,
+    0.018,
+    10
+   ],
+   [
+    0.15,
+    0.018,
+    10
+   ],
+   [
+    0.26,
+    0.018,
+    11
+   ],
+   [
+    0.32,
+    0.018,
+    11
+   ],
+   [
+    0.35,
+    0.018,
+    12
+   ],
+   [
+    0.42,
+    0.018,
+    12
+   ],
+   [
+    0.05,
+    0.012,
+    13
+   ],
+   [
+    0.08,
+    0.012,
+    13
+   ],
+   [
+    0.18,
+    0.012,
+    14
+   ],
+   [
+    0.23,
+    0.012,
+    14
+   ],
+   [
+    0.35,
+    0.012,
+    15
+   ],
+   [
+    0.42,
+    0.012,
+    15
+   ],
+   [
+    0.0,
+    0.006,
+    16
+   ],
+   [
+    0.02,
+    0.006,
+    16
+   ],
+   [
+    0.11,
+    0.006,
+    17
+   ],
+   [
+    0.15,
+    0.006,
+    17
+   ],
+   [
+    0.26,
+    0.006,
+    18
+   ],
+   [
+    0.32,
+    0.006,
+    18
+   ],
+   [
+    0.35,
+    0.006,
+    19
+   ],
+   [
+    0.42,
+    0.006,
+    19
+   ]
+  ],
+  "opts": {
+   "start_x": 0.0,
+   "start_y": 0.0,
+   "units": "in",
+   "feed": 100.0,
+   "board_name": "LASER-M2",
+   "raster_step": 6.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 0.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "V2232502G006LfNLBS1EDBtUB090DB|oUB110DB060UB|eDB070UBbTbDT070UT120DT|yUT100DT|eUT052BbDBtUB090DB|oUB110DB060UB|eDB070UBbTbDT070UT120DT|yUT100DT|eUT052BbDBtUB090DB|oUB110DB060UB|eDB070UBb@NSECV2112442051000031NRBS1EUR|eTz167FNSE"
+ },
+ {
+  "name": "raster_up",
+  "ecoords": [
+   [
+    0.0,
+    0.03,
+    2
+   ],
+   [
+    0.02,
+    0.03,
+    2
+   ],
+   [
+    0.11,
+    0.03,
+    3
+   ],
+   [
+    0.15,
+    0.03,
+    3
+   ],
+   [
+    0.26,
+    0.03,
+    4
+   ],
+   [
+    0.32,
+    0.03,
+    4
+   ],
+   [
+    0.35,
+    0.03,
+    5
+   ],
+   [
+    0.42,
+    0.03,
+    5
+   ],
+   [
+    0.05,
+    0.024,
+    6
+   ],
+   [
+    0.08,
+    0.024,
+    6
+   ],
+   [
+    0.18,
+    0.024,
+    7
+   ],
+   [
+    0.23,
+    0.024,
+    7
+   ],
+   [
+    0.35,
+    0.024,
+    8
+   ],
+   [
+    0.42,
+    0.024,
+    8
+   ],
+   [
+    0.0,
+    0.018,
+    9
+   ],
+   [
+    0.02,
+    0.018,
+    9
+   ],
+   [
+    0.11,
+    0.018,
+    10
+   ],
+   [
+    0.15,
+    0.018,
+    10
+   ],
+   [
+    0.26,
+    0.018,
+    11
+   ],
+   [
+    0.32,
+    0.018,
+    11
+   ],
+   [
+    0.35,
+    0.018,
+    12
+   ],
+   [
+    0.42,
+    0.018,
+    12
+   ],
+   [
+    0.05,
+    0.012,
+    13
+   ],
+   [
+    0.08,
+    0.012,
+    13
+   ],
+   [
+    0.18,
+    0.012,
+    14
+   ],
+   [
+    0.23,
+    0.012,
+    14
+   ],
+   [
+    0.35,
+    0.012,
+    15
+   ],
+   [
+    0.42,
+    0.012,
+    15
+   ],
+   [
+    0.0,
+    0.006,
+    16
+   ],
+   [
+    0.02,
+    0.006,
+    16
+   ],
+   [
+    0.11,
+    0.006,
+    17
+   ],
+   [
+    0.15,
+    0.006,
+    17
+   ],
+   [
+    0.26,
+    0.006,
+    18
+   ],
+   [
+    0.32,
+    0.006,
+    18
+   ],
+   [
+    0.35,
+    0.006,
+    19
+   ],
+   [
+    0.42,
+    0.006,
+    19
+   ]
+  ],
+  "opts": {
+   "start_x": 0.0,
+   "start_y": 0.0,
+   "units": "in",
+   "feed": 100.0,
+   "board_name": "LASER-M2",
+   "raster_step": -6.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 0.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "V2232502G006L|eNRBS1EDBtUB090DB|oUB110DB060UB|eDB070UBbTbDT070UT120DT|yUT100DT|eUT052BbDBtUB090DB|oUB110DB060UB|eDB070UBbTbDT070UT120DT|yUT100DT|eUT052BbDBtUB090DB|oUB110DB060UB|eDB070UBb@NSECV2112442051000031NRBS1EURfTz167FNSE"
+ },
+ {
+  "name": "raster_down_strip",
+  "ecoords": [
+   [
+    0.0,
+    0.03,
+    2
+   ],
+   [
+    0.02,
+    0.03,
+    2
+   ],
+   [
+    0.11,
+    0.03,
+    3
+   ],
+   [
+    0.15,
+    0.03,
+    3
+   ],
+   [
+    0.26,
+    0.03,
+    4
+   ],
+   [
+    0.32,
+    0.03,
+    4
+   ],
+   [
+    0.35,
+    0.03,
+    5
+   ],
+   [
+    0.42,
+    0.03,
+    5
+   ],
+   [
+    0.05,
+    0.024,
+    6
+   ],
+   [
+    0.08,
+    0.024,
+    6
+   ],
+   [
+    0.18,
+    0.024,
+    7
+   ],
+   [
+    0.23,
+    0.024,
+    7
+   ],
+   [
+    0.35,
+    0.024,
+    8
+   ],
+   [
+    0.42,
+    0.024,
+    8
+   ],
+   [
+    0.0,
+    0.018,
+    9
+   ],
+   [
+    0.02,
+    0.018,
+    9
+   ],
+   [
+    0.11,
+    0.018,
+    10
+   ],
+   [
+    0.15,
+    0.018,
+    10
+   ],
+   [
+    0.26,
+    0.018,
+    11
+   ],
+   [
+    0.32,
+    0.018,
+    11
+   ],
+   [
+    0.35,
+    0.018,
+    12
+   ],
+   [
+    0.42,
+    0.018,
+    12
+   ],
+   [
+    0.05,
+    0.012,
+    13
+   ],
+   [
+    0.08,
+    0.012,
+    13
+   ],
+   [
+    0.18,
+    0.012,
+    14
+   ],
+   [
+    0.23,
+    0.012,
+    14
+   ],
+   [
+    0.35,
+    0.012,
+    15
+   ],
+   [
+    0.42,
+    0.012,
+    15
+   ],
+   [
+    0.0,
+    0.006,
+    16
+   ],
+   [
+    0.02,
+    0.006,
+    16
+   ],
+   [
+    0.11,
+    0.006,
+    17
+   ],
+   [
+    0.15,
+    0.006,
+    17
+   ],
+   [
+    0.26,
+    0.006,
+    18
+   ],
+   [
+    0.32,
+    0.006,
+    18
+   ],
+   [
+    0.35,
+    0.006,
+    19
+   ],
+   [
+    0.42,
+    0.006,
+    19
+   ]
+  ],
+  "opts": {
+   "start_x": 0.0,
+   "start_y": 0.0,
+   "units": "in",
+   "feed": 100.0,
+   "board_name": "LASER-M2",
+   "raster_step": 6.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 0.0,
+   "use_laser": true
+  },
+  "strip_redundant": true,
+  "expected": "V2232502G006LfNBS1EDBtU090D|oU110D060U|eD070UbTbD070U120D|yU100D|eU052BbDtU090D|oU110D060U|eD070UbTbD070U120D|yU100D|eU052BbDtU090D|oU110D060U|eD070Ub@NSECV2112442051000031NRBS1EUR|eTz167FNSE"
+ },
+ {
+  "name": "raster_start_flip",
+  "ecoords": [
+   [
+    0.0,
+    0.03,
+    2
+   ],
+   [
+    0.02,
+    0.03,
+    2
+   ],
+   [
+    0.11,
+    0.03,
+    3
+   ],
+   [
+    0.15,
+    0.03,
+    3
+   ],
+   [
+    0.26,
+    0.03,
+    4
+   ],
+   [
+    0.32,
+    0.03,
+    4
+   ],
+   [
+    0.35,
+    0.03,
+    5
+   ],
+   [
+    0.42,
+    0.03,
+    5
+   ],
+   [
+    0.05,
+    0.024,
+    6
+   ],
+   [
+    0.08,
+    0.024,
+    6
+   ],
+   [
+    0.18,
+    0.024,
+    7
+   ],
+   [
+    0.23,
+    0.024,
+    7
+   ],
+   [
+    0.35,
+    0.024,
+    8
+   ],
+   [
+    0.42,
+    0.024,
+    8
+   ],
+   [
+    0.0,
+    0.018,
+    9
+   ],
+   [
+    0.02,
+    0.018,
+    9
+   ],
+   [
+    0.11,
+    0.018,
+    10
+   ],
+   [
+    0.15,
+    0.018,
+    10
+   ],
+   [
+    0.26,
+    0.018,
+    11
+   ],
+   [
+    0.32,
+    0.018,
+    11
+   ],
+   [
+    0.35,
+    0.018,
+    12
+   ],
+   [
+    0.42,
+    0.018,
+    12
+   ],
+   [
+    0.05,
+    0.012,
+    13
+   ],
+   [
+    0.08,
+    0.012,
+    13
+   ],
+   [
+    0.18,
+    0.012,
+    14
+   ],
+   [
+    0.23,
+    0.012,
+    14
+   ],
+   [
+    0.35,
+    0.012,
+    15
+   ],
+   [
+    0.42,
+    0.012,
+    15
+   ],
+   [
+    0.0,
+    0.006,
+    16
+   ],
+   [
+    0.02,
+    0.006,
+    16
+   ],
+   [
+    0.11,
+    0.006,
+    17
+   ],
+   [
+    0.15,
+    0.006,
+    17
+   ],
+   [
+    0.26,
+    0.006,
+    18
+   ],
+   [
+    0.32,
+    0.006,
+    18
+   ],
+   [
+    0.35,
+    0.006,
+    19
+   ],
+   [
+    0.42,
+    0.006,
+    19
+   ]
+  ],
+  "opts": {
+   "start_x": 0.01,
+   "start_y": 0.005,
+   "units": "in",
+   "feed": 100.0,
+   "board_name": "LASER-M2",
+   "raster_step": 6.0,
+   "flip_x_offset": 0.5,
+   "rapid_feed_rate": 0.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "V2232502G006LaB070NLBS1EDB070UB|eDB060UB110DB|oUB090DBtUT|yDT|eUT100DT|yUT120DT070UTbBbDB070UB|eDB060UB110DB|oUB090DBtUT|yDT|eUT100DT|yUT120DT070UTbBbDB070UB|eDB060UB110DB|oUB090DBtUBb@NSECV2112442051000031NRBS1EURyTz237FNSE"
+ },
+ {
+  "name": "raster_up_rapid",
+  "ecoords": [
+   [
+    0.0,
+    0.03,
+    2
+   ],
+   [
+    0.02,
+    0.03,
+    2
+   ],
+   [
+    0.11,
+    0.03,
+    3
+   ],
+   [
+    0.15,
+    0.03,
+    3
+   ],
+   [
+    0.26,
+    0.03,
+    4
+   ],
+   [
+    0.32,
+    0.03,
+    4
+   ],
+   [
+    0.35,
+    0.03,
+    5
+   ],
+   [
+    0.42,
+    0.03,
+    5
+   ],
+   [
+    0.05,
+    0.024,
+    6
+   ],
+   [
+    0.08,
+    0.024,
+    6
+   ],
+   [
+    0.18,
+    0.024,
+    7
+   ],
+   [
+    0.23,
+    0.024,
+    7
+   ],
+   [
+    0.35,
+    0.024,
+    8
+   ],
+   [
+    0.42,
+    0.024,
+    8
+   ],
+   [
+    0.0,
+    0.018,
+    9
+   ],
+   [
+    0.02,
+    0.018,
+    9
+   ],
+   [
+    0.11,
+    0.018,
+    10
+   ],
+   [
+    0.15,
+    0.018,
+    10
+   ],
+   [
+    0.26,
+    0.018,
+    11
+   ],
+   [
+    0.32,
+    0.018,
+    11
+   ],
+   [
+    0.35,
+    0.018,
+    12
+   ],
+   [
+    0.42,
+    0.018,
+    12
+   ],
+   [
+    0.05,
+    0.012,
+    13
+   ],
+   [
+    0.08,
+    0.012,
+    13
+   ],
+   [
+    0.18,
+    0.012,
+    14
+   ],
+   [
+    0.23,
+    0.012,
+    14
+   ],
+   [
+    0.35,
+    0.012,
+    15
+   ],
+   [
+    0.42,
+    0.012,
+    15
+   ],
+   [
+    0.0,
+    0.006,
+    16
+   ],
+   [
+    0.02,
+    0.006,
+    16
+   ],
+   [
+    0.11,
+    0.006,
+    17
+   ],
+   [
+    0.15,
+    0.006,
+    17
+   ],
+   [
+    0.26,
+    0.006,
+    18
+   ],
+   [
+    0.32,
+    0.006,
+    18
+   ],
+   [
+    0.35,
+    0.006,
+    19
+   ],
+   [
+    0.42,
+    0.006,
+    19
+   ]
+  ],
+  "opts": {
+   "start_x": 0.0,
+   "start_y": 0.0,
+   "units": "in",
+   "feed": 100.0,
+   "board_name": "LASER-M2",
+   "raster_step": -6.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 60.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "CV2152462061000021NRBS1EL|e@NSEV2232502G006NRBS1EDBtUB090DB|oUB110DB060UB|eDB070UBbTbDT070UT120DT|yUT100DT|eUT052BbDBtUB090DB|oUB110DB060UB|eDB070UBbTbDT070UT120DT|yUT100DT|eUT052BbDBtUB090DB|oUB110DB060UB|eDB070UBb@NSECV2152462061000021NRBS1EURfTz167FNSE"
+ },
+ {
+  "name": "raster_down_slow",
+  "ecoords": [
+   [
+    0.0,
+    0.03,
+    2
+   ],
+   [
+    0.02,
+    0.03,
+    2
+   ],
+   [
+    0.11,
+    0.03,
+    3
+   ],
+   [
+    0.15,
+    0.03,
+    3
+   ],
+   [
+    0.26,
+    0.03,
+    4
+   ],
+   [
+    0.32,
+    0.03,
+    4
+   ],
+   [
+    0.35,
+    0.03,
+    5
+   ],
+   [
+    0.42,
+    0.03,
+    5
+   ],
+   [
+    0.05,
+    0.024,
+    6
+   ],
+   [
+    0.08,
+    0.024,
+    6
+   ],
+   [
+    0.18,
+    0.024,
+    7
+   ],
+   [
+    0.23,
+    0.024,
+    7
+   ],
+   [
+    0.35,
+    0.024,
+    8
+   ],
+   [
+    0.42,
+    0.024,
+    8
+   ],
+   [
+    0.0,
+    0.018,
+    9
+   ],
+   [
+    0.02,
+    0.018,
+    9
+   ],
+   [
+    0.11,
+    0.018,
+    10
+   ],
+   [
+    0.15,
+    0.018,
+    10
+   ],
+   [
+    0.26,
+    0.018,
+    11
+   ],
+   [
+    0.32,
+    0.018,
+    11
+   ],
+   [
+    0.35,
+    0.018,
+    12
+   ],
+   [
+    0.42,
+    0.018,
+    12
+   ],
+   [
+    0.05,
+    0.012,
+    13
+   ],
+   [
+    0.08,
+    0.012,
+    13
+   ],
+   [
+    0.18,
+    0.012,
+    14
+   ],
+   [
+    0.23,
+    0.012,
+    14
+   ],
+   [
+    0.35,
+    0.012,
+    15
+   ],
+   [
+    0.42,
+    0.012,
+    15
+   ],
+   [
+    0.0,
+    0.006,
+    16
+   ],
+   [
+    0.02,
+    0.006,
+    16
+   ],
+   [
+    0.11,
+    0.006,
+    17
+   ],
+   [
+    0.15,
+    0.006,
+    17
+   ],
+   [
+    0.26,
+    0.006,
+    18
+   ],
+   [
+    0.32,
+    0.006,
+    18
+   ],
+   [
+    0.35,
+    0.006,
+    19
+   ],
+   [
+    0.42,
+    0.006,
+    19
+   ]
+  ],
+  "opts": {
+   "start_x": 0.0,
+   "start_y": 0.0,
+   "units": "in",
+   "feed": 40.0,
+   "board_name": "LASER-M2",
+   "raster_step": 6.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 0.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "V2052402G006LfNLBS1EDBtUB090DB|oUB110DB060UB|eDB070UBbTbDT070UT120DT|yUT100DT|eUT052BbDBtUB090DB|oUB110DB060UB|eDB070UBbTbDT070UT120DT|yUT100DT|eUT052BbDBtUB090DB|oUB110DB060UB|eDB070UBbNR|kTz167SEFNSE"
+ },
+ {
+  "name": "raster_big_step",
+  "ecoords": [
+   [
+    0.0,
+    0.05,
+    2
+   ],
+   [
+    0.02,
+    0.05,
+    2
+   ],
+   [
+    0.11,
+    0.05,
+    3
+   ],
+   [
+    0.15,
+    0.05,
+    3
+   ],
+   [
+    0.18,
+    0.05,
+    4
+   ],
+   [
+    0.23,
+    0.05,
+    4
+   ],
+   [
+    0.05,
+    0.044,
+    5
+   ],
+   [
+    0.08,
+    0.044,
+    5
+   ],
+   [
+    0.18,
+    0.044,
+    6
+   ],
+   [
+    0.23,
+    0.044,
+    6
+   ],
+   [
+    0.0,
+    0.038,
+    7
+   ],
+   [
+    0.02,
+    0.038,
+    7
+   ],
+   [
+    0.11,
+    0.038,
+    8
+   ],
+   [
+    0.15,
+    0.038,
+    8
+   ],
+   [
+    0.18,
+    0.038,
+    9
+   ],
+   [
+    0.23,
+    0.038,
+    9
+   ],
+   [
+    0.05,
+    0.032,
+    10
+   ],
+   [
+    0.08,
+    0.032,
+    10
+   ],
+   [
+    0.18,
+    0.032,
+    11
+   ],
+   [
+    0.23,
+    0.032,
+    11
+   ]
+  ],
+  "opts": {
+   "start_x": 0.0,
+   "start_y": 0.0,
+   "units": "mm",
+   "feed": 30.0,
+   "board_name": "LASER-M2",
+   "raster_step": 12.0,
+   "flip_x_offset": 0.0,
+   "rapid_feed_rate": 0.0,
+   "use_laser": true
+  },
+  "strip_redundant": false,
+  "expected": "V1952352G012LaBbNLBS1EDBaUBdDBbUBbTbDTbUTaDTbUTcDTaUBbDBaUBdDBbUBbTbDTbUTaDTbUTcDTaUBbNR|aTbSEFNSE"
+ }
+]

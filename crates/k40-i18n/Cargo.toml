@@ -1,0 +1,10 @@
+[package]
+name = "k40-i18n"
+description = "Translations for the K40 tools (Spanish and English)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
