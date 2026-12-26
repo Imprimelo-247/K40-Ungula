@@ -82,7 +82,7 @@ pub fn usb_hint() -> &'static str {
     if cfg!(target_os = "linux") {
         tr(" (en Linux, añade una regla udev para 1a86:5512)")
     } else if cfg!(target_os = "windows") {
-        tr(" (en Windows, instala el controlador WinUSB para 1a86:5512 con Zadig)")
+        tr(" (en Windows, instala WinUSB, libusb-win32 o libusbK para 1a86:5512 con Zadig)")
     } else {
         ""
     }

@@ -1,5 +1,10 @@
-//! Real USB device access with `nusb` (Windows with WinUSB, Linux usbfs,
-//! macOS IOKit). Port of `initialize_device` in `nano_library.py`.
+//! Real USB device access. Port of `initialize_device` in
+//! `nano_library.py`.
+//!
+//! Two USB backends are tried in order:
+//! 1. `nusb`: Windows with WinUSB, Linux usbfs, macOS IOKit.
+//! 2. `rusb` (libusb): Windows with libusb-win32, libusbK or WinUSB; Linux;
+//!    macOS.
 //!
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -28,6 +33,10 @@ fn transfer_error(err: nusb::transfer::TransferError) -> UsbError {
     UsbError::Usb(err.to_string())
 }
 
+fn libusb_error(err: rusb::Error) -> UsbError {
+    UsbError::Usb(err.to_string())
+}
+
 /// Lists the connected devices with the K40 vendor and product ID.
 pub fn find_k40_devices() -> Result<Vec<nusb::DeviceInfo>, UsbError> {
     let devices = nusb::list_devices().wait().map_err(usb_error)?;
@@ -49,18 +58,48 @@ pub struct UsbFilter {
 
 /// Resets the USB device (port of `reset_usb` in `nano_library.py`).
 pub fn reset_usb() -> Result<(), UsbError> {
-    let info = find_k40_devices()?
-        .into_iter()
-        .next()
-        .ok_or(UsbError::NotFound)?;
-    let device = info.open().wait().map_err(usb_error)?;
-    device.reset().wait().map_err(usb_error)
+    if let Some(info) = find_k40_devices()?.into_iter().next() {
+        if let Ok(device) = info.open().wait() {
+            if device.reset().wait().is_ok() {
+                return Ok(());
+            }
+        }
+    }
+    // Fallback to libusb (libusb-win32 / libusbK on Windows).
+    for device in rusb::devices().map_err(libusb_error)?.iter() {
+        let Ok(desc) = device.device_descriptor() else {
+            continue;
+        };
+        if desc.vendor_id() != K40_VENDOR_ID || desc.product_id() != K40_PRODUCT_ID {
+            continue;
+        }
+        let handle = device.open().map_err(libusb_error)?;
+        return handle.reset().map_err(libusb_error);
+    }
+    Err(UsbError::NotFound)
+}
+
+/// Bulk endpoints of a `nusb` device.
+struct NusbEndpoints {
+    ep_out: nusb::Endpoint<Bulk, Out>,
+    ep_in: nusb::Endpoint<Bulk, In>,
+    in_max_packet_size: usize,
+}
+
+/// Open USB backend.
+enum Backend {
+    /// WinUSB on Windows through `nusb`.
+    Nusb(NusbEndpoints),
+    /// libusb (libusb-win32, libusbK, WinUSB) through `rusb`.
+    Libusb {
+        handle: rusb::DeviceHandle<rusb::GlobalContext>,
+        in_max_packet_size: usize,
+    },
 }
 
 /// An open K40 controller.
 pub struct K40Device {
-    ep_out: nusb::Endpoint<Bulk, Out>,
-    ep_in: nusb::Endpoint<Bulk, In>,
+    backend: Backend,
     /// Timeout of one USB transfer.
     pub timeout: Duration,
     /// Number of retries before a transfer counts as failed.
@@ -80,26 +119,154 @@ impl K40Device {
         Self::open_filtered(&UsbFilter::default())
     }
 
-    /// Opens the first K40 controller that matches `filter`.
+    /// Opens the first K40 controller that matches `filter`. Tries `nusb`
+    /// (WinUSB) first and falls back to libusb (libusb-win32 or libusbK).
     pub fn open_filtered(filter: &UsbFilter) -> Result<Self, UsbError> {
-        for info in find_k40_devices()? {
+        let mut nusb_err: Option<UsbError> = None;
+        match find_k40_devices() {
+            Ok(infos) => {
+                for info in infos {
+                    if let Some(bus_id) = filter.bus_id.as_deref() {
+                        if info.bus_id() != bus_id {
+                            continue;
+                        }
+                    }
+                    if let Some(address) = filter.address {
+                        if info.device_address() != address {
+                            continue;
+                        }
+                    }
+                    match Self::open_info(&info, filter) {
+                        Ok(device) => return Ok(device),
+                        Err(UsbError::NotFound) => continue,
+                        Err(e) => {
+                            nusb_err = Some(e);
+                            break;
+                        }
+                    }
+                }
+            }
+            Err(e) => nusb_err = Some(e),
+        }
+        match Self::open_libusb_filtered(filter) {
+            Ok(device) => Ok(device),
+            Err(UsbError::NotFound) => Err(nusb_err.unwrap_or(UsbError::NotFound)),
+            Err(e) => Err(e),
+        }
+    }
+
+    /// Opens a K40 with libusb through `rusb`. This works with the
+    /// libusb-win32 and libusbK drivers on Windows.
+    fn open_libusb_filtered(filter: &UsbFilter) -> Result<Self, UsbError> {
+        let devices = rusb::devices().map_err(libusb_error)?;
+        for device in devices.iter() {
+            let Ok(desc) = device.device_descriptor() else {
+                continue;
+            };
+            if desc.vendor_id() != K40_VENDOR_ID || desc.product_id() != K40_PRODUCT_ID {
+                continue;
+            }
             if let Some(bus_id) = filter.bus_id.as_deref() {
-                if info.bus_id() != bus_id {
+                if device.bus_number().to_string() != bus_id {
                     continue;
                 }
             }
             if let Some(address) = filter.address {
-                if info.device_address() != address {
+                if device.address() != address {
                     continue;
                 }
             }
-            match Self::open_info(&info, filter) {
+            match Self::open_libusb_device(&device, filter) {
                 Ok(device) => return Ok(device),
                 Err(UsbError::NotFound) => continue,
                 Err(e) => return Err(e),
             }
         }
         Err(UsbError::NotFound)
+    }
+
+    fn in_endpoint_max_packet_size(config: &rusb::ConfigDescriptor) -> usize {
+        for interface in config.interfaces() {
+            for setting in interface.descriptors() {
+                for endpoint in setting.endpoint_descriptors() {
+                    if endpoint.address() == READ_ADDR {
+                        return (endpoint.max_packet_size() as usize).max(1);
+                    }
+                }
+            }
+        }
+        64
+    }
+
+    fn open_libusb_device(
+        device: &rusb::Device<rusb::GlobalContext>,
+        filter: &UsbFilter,
+    ) -> Result<Self, UsbError> {
+        let handle = device.open().map_err(libusb_error)?;
+        if handle.active_configuration().is_err() {
+            let _ = handle.set_active_configuration(1);
+        }
+        handle.claim_interface(0).map_err(libusb_error)?;
+        let in_max_packet_size = device
+            .config_descriptor(0)
+            .map(|config| Self::in_endpoint_max_packet_size(&config))
+            .unwrap_or(64);
+        if let Some(version) = filter.chip_version {
+            let mut data = [0u8; 2];
+            let n = handle
+                .read_control(
+                    rusb::request_type(
+                        rusb::Direction::In,
+                        rusb::RequestType::Vendor,
+                        rusb::Recipient::Device,
+                    ),
+                    0x95,
+                    0,
+                    0,
+                    &mut data,
+                    Duration::from_millis(500),
+                )
+                .map_err(libusb_error)?;
+            let found = if n < 2 {
+                0
+            } else {
+                u16::from_le_bytes(data)
+            };
+            if found != version {
+                let _ = handle.release_interface(0);
+                return Err(UsbError::NotFound);
+            }
+        }
+        handle
+            .write_control(
+                rusb::request_type(
+                    rusb::Direction::Out,
+                    rusb::RequestType::Vendor,
+                    rusb::Recipient::Device,
+                ),
+                177,
+                0x0102,
+                0,
+                &[],
+                Duration::from_millis(2000),
+            )
+            .map_err(|e| {
+                UsbError::Usb(tr_fmt!(
+                    "El K40 no aceptó la petición USB de inicio (177): {}",
+                    e
+                ))
+            })?;
+        Ok(Self {
+            backend: Backend::Libusb {
+                handle,
+                in_max_packet_size,
+            },
+            timeout: Duration::from_millis(DEFAULT_TIMEOUT_MS),
+            n_timeouts: DEFAULT_N_TIMEOUTS,
+            job_unfinished: false,
+            sent_egv: false,
+            filter: filter.clone(),
+        })
     }
 
     fn open_info(info: &nusb::DeviceInfo, filter: &UsbFilter) -> Result<Self, UsbError> {
@@ -161,9 +328,13 @@ impl K40Device {
             })?;
         let ep_out = interface.endpoint::<Bulk, Out>(WRITE_ADDR).map_err(usb_error)?;
         let ep_in = interface.endpoint::<Bulk, In>(READ_ADDR).map_err(usb_error)?;
+        let in_max_packet_size = ep_in.max_packet_size().max(1);
         Ok(Self {
-            ep_out,
-            ep_in,
+            backend: Backend::Nusb(NusbEndpoints {
+                ep_out,
+                ep_in,
+                in_max_packet_size,
+            }),
             timeout: Duration::from_millis(DEFAULT_TIMEOUT_MS),
             n_timeouts: DEFAULT_N_TIMEOUTS,
             job_unfinished: false,
@@ -339,32 +510,54 @@ impl K40Device {
 
 impl Transport for K40Device {
     fn write_packet(&mut self, packet: &[u8]) -> Result<(), UsbError> {
-        let completion = self
-            .ep_out
-            .transfer_blocking(packet.to_vec().into(), self.timeout);
-        completion.status.map_err(transfer_error)
+        match &mut self.backend {
+            Backend::Nusb(eps) => {
+                let completion = eps
+                    .ep_out
+                    .transfer_blocking(packet.to_vec().into(), self.timeout);
+                completion.status.map_err(transfer_error)
+            }
+            Backend::Libusb { handle, .. } => handle
+                .write_bulk(WRITE_ADDR, packet, self.timeout)
+                .map(|_| ())
+                .map_err(libusb_error),
+        }
     }
 
     fn read_response(&mut self, buf: &mut [u8]) -> Result<usize, UsbError> {
-        let max = self.ep_in.max_packet_size().max(1);
-        let request = buf.len().div_ceil(max) * max;
-        let completion = self
-            .ep_in
-            .transfer_blocking(Buffer::new(request), self.timeout);
-        completion.status.map_err(transfer_error)?;
-        let data = &completion.buffer[..];
-        let n = data.len().min(buf.len());
-        buf[..n].copy_from_slice(&data[..n]);
-        Ok(n)
+        match &mut self.backend {
+            Backend::Nusb(eps) => {
+                let max = eps.in_max_packet_size.max(1);
+                let request = buf.len().div_ceil(max) * max;
+                let completion = eps
+                    .ep_in
+                    .transfer_blocking(Buffer::new(request), self.timeout);
+                completion.status.map_err(transfer_error)?;
+                let data = &completion.buffer[..];
+                let n = data.len().min(buf.len());
+                buf[..n].copy_from_slice(&data[..n]);
+                Ok(n)
+            }
+            Backend::Libusb {
+                handle,
+                in_max_packet_size,
+            } => {
+                let max = (*in_max_packet_size).max(1);
+                let request = buf.len().div_ceil(max) * max;
+                let mut data = vec![0u8; request];
+                let n = handle
+                    .read_bulk(READ_ADDR, &mut data, self.timeout)
+                    .map_err(libusb_error)?;
+                let n = n.min(buf.len());
+                buf[..n].copy_from_slice(&data[..n]);
+                Ok(n)
+            }
+        }
     }
 
     fn reopen(&mut self) -> Result<(), UsbError> {
         let fresh = Self::open_filtered(&self.filter)?;
-        let Self {
-            ep_out, ep_in, ..
-        } = fresh;
-        self.ep_out = ep_out;
-        self.ep_in = ep_in;
+        self.backend = fresh.backend;
         Ok(())
     }
 }

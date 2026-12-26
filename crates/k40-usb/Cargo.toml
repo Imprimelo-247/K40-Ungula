@@ -10,6 +10,7 @@ publish = false
 [dependencies]
 k40-i18n.workspace = true
 nusb.workspace = true
+rusb.workspace = true
 
 [dev-dependencies]
 serde.workspace = true
