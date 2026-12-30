@@ -144,7 +144,7 @@ fn old_settings_load_with_defaults_for_new_fields() {
     assert!(!settings.rotary);
     assert!(settings.show_power);
     assert!(settings.show_test);
-    assert_eq!(settings.max_power, 30.0);
+    assert_eq!(settings.max_power, 80.0);
     assert_eq!(settings.raster_power, 0.5);
     assert_eq!(settings.engrave_power, 0.5);
     assert_eq!(settings.cut_power, 0.5);
@@ -152,7 +152,7 @@ fn old_settings_load_with_defaults_for_new_fields() {
     assert_eq!(settings.trace_power, 0.5);
     assert_eq!(settings.test_power, 0.5);
     assert_eq!(settings.test_time_ms, 250);
-    assert!(!settings.pwm_hardware);
+    assert!(settings.pwm_hardware);
     assert!(!settings.pwm_speedcode);
     assert!(!settings.fix_speeds);
     assert!(!settings.fix_limit);

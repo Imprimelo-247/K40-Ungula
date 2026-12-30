@@ -213,7 +213,7 @@ pub struct JobSettings {
     pub show_power: bool,
     pub show_test: bool,
     /// Hardware PWM on M3. Only M3 boards with firmware >= 2024.01.18g
-    /// support it; earlier M3 boards are M2+. Off by default.
+    /// support it; earlier M3 boards are M2+. On by default.
     pub pwm_hardware: bool,
     /// Put the power in the speed code (`Wxxx`) instead of an `AT1` packet.
     pub pwm_speedcode: bool,
@@ -276,14 +276,14 @@ impl Default for JobSettings {
             gcode_passes: 1,
             show_power: true,
             show_test: true,
-            pwm_hardware: false,
+            pwm_hardware: true,
             pwm_speedcode: false,
             fix_speeds: false,
             fix_limit: false,
             fix_lows: false,
             acceleration: 0,
             raster_horizontal: true,
-            max_power: 30.0,
+            max_power: 80.0,
             raster_power: 0.5,
             engrave_power: 0.5,
             cut_power: 0.5,
