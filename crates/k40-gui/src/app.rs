@@ -5089,6 +5089,10 @@ impl K40App {
                     }),
             )
             .show(ui, |ui| {
+                egui::ScrollArea::vertical()
+                    .id_salt("controls_scroll")
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
                 ui.spacing_mut().item_spacing.y = 0.0;
                 let wide = ui.available_width();
                 let m3_power = self.display_power();
@@ -5743,6 +5747,7 @@ impl K40App {
                 for op in actions {
                     self.send_operation(ctx, op);
                 }
+                    });
             });
         self.update_jog_hold(ctx, arrows_down);
         if fire_test {
@@ -5798,6 +5803,10 @@ impl K40App {
                         }
                     });
 
+                egui::ScrollArea::vertical()
+                    .id_salt("advanced_scroll")
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
                 ui.label(
                     egui::RichText::new(tr("Ajustes avanzados"))
                         .strong()
@@ -5937,6 +5946,7 @@ impl K40App {
                     row(ui, tr("Escala X láser"), &mut self.settings.laser_x_scale);
                     row(ui, tr("Escala Y láser"), &mut self.settings.laser_y_scale);
                 });
+                    });
             });
         ui.painter().vline(
             response.response.rect.left(),
