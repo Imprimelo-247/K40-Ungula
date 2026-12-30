@@ -92,6 +92,21 @@ fn popup_menu_style(style: &mut egui::Style) {
     style.visuals.widgets.open.corner_radius = egui::CornerRadius::same(7);
 }
 
+/// Wraps menu or popup contents in a vertical scroll area limited to the
+/// screen height, so long menus show a draggable scroll bar instead of
+/// running off the bottom of the screen.
+fn scrollable_menu<R>(
+    ui: &mut egui::Ui,
+    add_contents: impl FnOnce(&mut egui::Ui) -> R,
+) -> R {
+    let screen_bottom = ui.ctx().content_rect().bottom();
+    let available = (screen_bottom - ui.cursor().top() - 24.0).max(180.0);
+    egui::ScrollArea::vertical()
+        .max_height(available)
+        .show(ui, add_contents)
+        .inner
+}
+
 /// Paints a crisp 16x16 rounded checkbox with a smooth, optically balanced
 /// checkmark when `checked` is true.
 fn paint_checkbox_box(
@@ -337,6 +352,8 @@ fn apply_style(ctx: &egui::Context) {
         style.spacing.button_padding = egui::vec2(10.0, 5.0);
         style.spacing.interact_size.y = 24.0;
         style.spacing.window_margin = egui::Margin::same(16);
+        // Always-visible thin scroll bars that can be dragged with the mouse.
+        style.spacing.scroll = egui::style::ScrollStyle::thin();
     });
 }
 
@@ -4776,9 +4793,14 @@ impl K40App {
                 ui.visuals_mut().override_text_color = Some(TEXT_BODY);
                 egui::MenuBar::new()
                     .style(bar_menu_style)
-                    .config(egui::containers::menu::MenuConfig::new().style(popup_menu_style))
+                    .config(
+                        egui::containers::menu::MenuConfig::new()
+                            .style(popup_menu_style)
+                            .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside),
+                    )
                     .ui(ui, |ui| {
                 ui.menu_button(tr("Archivo"), |ui| {
+                    scrollable_menu(ui, |ui| {
                     if ui.button(tr("Guardar archivo de ajustes…")).clicked() {
                         ui.close();
                         self.save_settings_file();
@@ -4806,6 +4828,7 @@ impl K40App {
                         self.choose_egv_and_send(ctx);
                     }
                     ui.menu_button(tr("Guardar archivo EGV"), |ui| {
+                        scrollable_menu(ui, |ui| {
                         let entries: [(&str, Operation); 7] = [
                             (tr("Grabado raster"), Operation::Raster),
                             (tr("Grabado vectorial"), Operation::Engrave),
@@ -4824,28 +4847,40 @@ impl K40App {
                                 self.save_operation(*op);
                             }
                         }
+                        });
                     });
                     ui.separator();
                     if ui.button(tr("Salir")).clicked() {
                         ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                     }
+                    });
                 });
 
                 ui.menu_button(tr("Ver"), |ui| {
+                    scrollable_menu(ui, |ui| {
                     if ui.button(tr("Refrescar   <F5>")).clicked() {
                         ui.close();
                         self.refresh_view();
                     }
                     ui.separator();
-                    menu_checkbox(ui, &mut self.view_raster, tr("Mostrar imagen raster"));
-                    menu_checkbox(ui, &mut self.view_engrave, tr("Mostrar grabado vectorial"));
-                    menu_checkbox(ui, &mut self.view_cut, tr("Mostrar corte vectorial"));
-                    menu_checkbox(ui, &mut self.view_gcode, tr("Mostrar trazados G-code"));
+                    if menu_checkbox(ui, &mut self.view_raster, tr("Mostrar imagen raster")).changed() {
+                        ui.close();
+                    }
+                    if menu_checkbox(ui, &mut self.view_engrave, tr("Mostrar grabado vectorial")).changed() {
+                        ui.close();
+                    }
+                    if menu_checkbox(ui, &mut self.view_cut, tr("Mostrar corte vectorial")).changed() {
+                        ui.close();
+                    }
+                    if menu_checkbox(ui, &mut self.view_gcode, tr("Mostrar trazados G-code")).changed() {
+                        ui.close();
+                    }
                     ui.separator();
                     if menu_checkbox(ui, &mut self.show_time, tr("Mostrar tiempos estimados"))
                         .changed()
                     {
                         self.times_dirty = true;
+                        ui.close();
                     }
                     if menu_checkbox(
                         ui,
@@ -4855,10 +4890,13 @@ impl K40App {
                     .changed()
                     {
                         self.needs_fit = true;
+                        ui.close();
                     }
+                    });
                 });
 
                 ui.menu_button(tr("Herramientas"), |ui| {
+                    scrollable_menu(ui, |ui| {
                     if ui.button(tr("Calcular tiempo de raster")).clicked() {
                         ui.close();
                         self.calc_raster_time();
@@ -4884,6 +4922,7 @@ impl K40App {
                         self.m3_board_info();
                     }
                     ui.menu_button(tr("USB"), |ui| {
+                        scrollable_menu(ui, |ui| {
                         if ui.button(tr("Reiniciar USB")).clicked() {
                             ui.close();
                             self.reset_usb();
@@ -4892,10 +4931,13 @@ impl K40App {
                             ui.close();
                             self.release_usb();
                         }
+                        });
+                    });
                     });
                 });
 
                 ui.menu_button(tr("Ajustes"), |ui| {
+                    scrollable_menu(ui, |ui| {
                     if ui.button(tr("Ajustes generales <F2>")).clicked() {
                         ui.close();
                         self.show_general = true;
@@ -4911,10 +4953,13 @@ impl K40App {
                     ui.separator();
                     if menu_checkbox(ui, &mut self.show_advanced, tr("Ajustes avanzados <F6>")).changed() {
                         self.refit_after_panel_toggle();
+                        ui.close();
                     }
+                    });
                 });
 
                 ui.menu_button(tr("Ayuda"), |ui| {
+                    scrollable_menu(ui, |ui| {
                     if ui.button(tr("Acerca de (correo)")).clicked() {
                         ui.close();
                         self.show_about = true;
@@ -4932,6 +4977,7 @@ impl K40App {
                             "https://www.scorchworks.com/K40whisperer/k40w_manual.html",
                         ));
                     }
+                    });
                 });
                 ui.separator();
                 let can_undo = !self.undo_stack.is_empty();
@@ -6801,12 +6847,15 @@ impl K40App {
         let mut open = true;
         let sim = &mut self.sim;
         let preview = self.preview.as_ref();
+        let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Simulación"))
             .open(&mut open)
             .resizable(true)
             .collapsible(false)
             .default_size([760.0, 620.0])
             .min_size([520.0, 420.0])
+            .max_height(max_h)
+            .vscroll(true)
             .show(ctx, |ui| {
                 if let Some(err) = sim.error.as_ref() {
                     ui.centered_and_justified(|ui| {
@@ -6908,10 +6957,13 @@ impl K40App {
         }
         let mut open = true;
         let mut close = false;
+        let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Ajustes generales"))
             .open(&mut open)
             .resizable(false)
             .collapsible(false)
+            .max_height(max_h)
+            .vscroll(true)
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing.y = 8.0;
                 egui::Grid::new("general_grid")
@@ -6935,8 +6987,10 @@ impl K40App {
                             })
                             .show_ui(ui, |ui| {
                                 popup_menu_style(ui.style_mut());
-                                ui.selectable_value(&mut self.language, "es".to_string(), "Español");
-                                ui.selectable_value(&mut self.language, "en".to_string(), "English");
+                                scrollable_menu(ui, |ui| {
+                                    ui.selectable_value(&mut self.language, "es".to_string(), "Español");
+                                    ui.selectable_value(&mut self.language, "en".to_string(), "English");
+                                });
                             });
                         if self.language != before_lang {
                             k40_i18n::set_language(Language::from_code(&self.language));
@@ -7153,13 +7207,15 @@ impl K40App {
                             .selected_text(self.settings.board_name.clone())
                             .show_ui(ui, |ui| {
                                 popup_menu_style(ui.style_mut());
-                                for board in BOARDS {
-                                    ui.selectable_value(
-                                        &mut self.settings.board_name,
-                                        board.to_string(),
-                                        board,
-                                    );
-                                }
+                                scrollable_menu(ui, |ui| {
+                                    for board in BOARDS {
+                                        ui.selectable_value(
+                                            &mut self.settings.board_name,
+                                            board.to_string(),
+                                            board,
+                                        );
+                                    }
+                                });
                             });
                         ui.end_row();
 
@@ -7348,10 +7404,13 @@ impl K40App {
         let mut open = true;
         let mut close = false;
         let mut reset = false;
+        let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Ajustes de raster"))
             .open(&mut open)
             .resizable(false)
             .collapsible(false)
+            .max_height(max_h)
+            .vscroll(true)
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing.y = 8.0;
                 egui::Grid::new("raster_grid")
@@ -7405,21 +7464,23 @@ impl K40App {
                                 .selected_text(current)
                                 .show_ui(ui, |ui| {
                                     popup_menu_style(ui.style_mut());
-                                    let choices: &[f64] = if self.reduced_mem {
-                                        &[500.0, 250.0, 167.0, 125.0]
-                                    } else {
-                                        &[
-                                            1000.0, 500.0, 333.0, 250.0, 200.0, 167.0, 143.0,
-                                            125.0,
-                                        ]
-                                    };
-                                    for &dpi in choices {
-                                        ui.selectable_value(
-                                            &mut self.settings.halftone_dpi,
-                                            dpi,
-                                            format!("{}", dpi as u32),
-                                        );
-                                    }
+                                    scrollable_menu(ui, |ui| {
+                                        let choices: &[f64] = if self.reduced_mem {
+                                            &[500.0, 250.0, 167.0, 125.0]
+                                        } else {
+                                            &[
+                                                1000.0, 500.0, 333.0, 250.0, 200.0, 167.0, 143.0,
+                                                125.0,
+                                            ]
+                                        };
+                                        for &dpi in choices {
+                                            ui.selectable_value(
+                                                &mut self.settings.halftone_dpi,
+                                                dpi,
+                                                format!("{}", dpi as u32),
+                                            );
+                                        }
+                                    });
                                 });
                             ui.label("dpi");
                         });
@@ -7556,10 +7617,13 @@ impl K40App {
         }
         let mut open = true;
         let mut close = false;
+        let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Ajustes rotativos"))
             .open(&mut open)
             .resizable(false)
             .collapsible(false)
+            .max_height(max_h)
+            .vscroll(true)
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing.y = 8.0;
                 egui::Grid::new("rotary_grid")
@@ -7638,9 +7702,12 @@ impl K40App {
             return;
         };
         let mut close = false;
+        let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Informe del trabajo"))
             .resizable(false)
             .collapsible(false)
+            .max_height(max_h)
+            .vscroll(true)
             .show(ctx, |ui| {
                 ui.label(text);
                 ui.separator();
@@ -7842,10 +7909,13 @@ impl K40App {
         let mut open = true;
         let mut start = false;
         let mut cancel = false;
+        let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Trazar contorno"))
             .open(&mut open)
             .resizable(false)
             .collapsible(false)
+            .max_height(max_h)
+            .vscroll(true)
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing.y = 8.0;
                 egui::Grid::new("trace_grid")
@@ -7956,10 +8026,13 @@ impl K40App {
             return;
         }
         let mut open = true;
+        let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Acerca de K40 Úngula"))
             .open(&mut open)
             .resizable(false)
             .collapsible(false)
+            .max_height(max_h)
+            .vscroll(true)
             .show(ctx, |ui| {
                 ui.spacing_mut().item_spacing.y = 6.0;
                 if let Some(logo) = &self.logo {
