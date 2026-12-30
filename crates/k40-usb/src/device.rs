@@ -1,10 +1,11 @@
 //! Real USB device access. Port of `initialize_device` in
 //! `nano_library.py`.
 //!
-//! Two USB backends are tried in order:
+//! Three USB backends are tried in order:
 //! 1. `nusb`: Windows with WinUSB, Linux usbfs, macOS IOKit.
-//! 2. `rusb` (libusb): Windows with libusb-win32, libusbK or WinUSB; Linux;
-//!    macOS.
+//! 2. `libusb0.dll` (libusb-win32): Windows with the `libusb0.sys` driver,
+//!    the same library used by K40 Whisperer and MeerK40t.
+//! 3. `rusb` (libusb): Windows with libusbK or WinUSB; Linux; macOS.
 //!
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -14,6 +15,8 @@ use k40_i18n::tr_fmt;
 use nusb::transfer::{Bulk, Buffer, ControlIn, ControlOut, ControlType, In, Out, Recipient};
 use nusb::MaybeFuture;
 
+#[cfg(windows)]
+use crate::libusb0;
 use crate::protocol::{
     DEFAULT_N_TIMEOUTS, DEFAULT_TIMEOUT_MS, ESTOP, HELLO, HOME, READ_ADDR, RESPONSE_OK,
     RESPONSE_TASK_COMPLETE_M3, SendEvent, SendOptions, Sender, Transport, UNLOCK, UsbError,
@@ -65,7 +68,14 @@ pub fn reset_usb() -> Result<(), UsbError> {
             }
         }
     }
-    // Fallback to libusb (libusb-win32 / libusbK on Windows).
+    // libusb-win32 devices (Windows) through libusb0.dll.
+    #[cfg(windows)]
+    match libusb0::reset_k40() {
+        Ok(()) => return Ok(()),
+        Err(UsbError::NotFound) => {}
+        Err(e) => return Err(e),
+    }
+    // Fallback to libusb 1.0 (libusbK / WinUSB on Windows).
     for device in rusb::devices().map_err(libusb_error)?.iter() {
         let Ok(desc) = device.device_descriptor() else {
             continue;
@@ -90,7 +100,10 @@ struct NusbEndpoints {
 enum Backend {
     /// WinUSB on Windows through `nusb`.
     Nusb(NusbEndpoints),
-    /// libusb (libusb-win32, libusbK, WinUSB) through `rusb`.
+    /// libusb-win32 through `libusb0.dll` (Windows).
+    #[cfg(windows)]
+    Libusb0(libusb0::Handle),
+    /// libusb 1.0 (libusbK, WinUSB) through `rusb`.
     Libusb {
         handle: rusb::DeviceHandle<rusb::GlobalContext>,
         in_max_packet_size: usize,
@@ -120,7 +133,8 @@ impl K40Device {
     }
 
     /// Opens the first K40 controller that matches `filter`. Tries `nusb`
-    /// (WinUSB) first and falls back to libusb (libusb-win32 or libusbK).
+    /// (WinUSB) first, then `libusb0.dll` (libusb-win32) and finally `rusb`
+    /// (libusbK or WinUSB).
     pub fn open_filtered(filter: &UsbFilter) -> Result<Self, UsbError> {
         let mut nusb_err: Option<UsbError> = None;
         match find_k40_devices() {
@@ -148,6 +162,17 @@ impl K40Device {
             }
             Err(e) => nusb_err = Some(e),
         }
+        // libusb-win32 devices (Windows): use libusb0.dll, as K40 Whisperer does.
+        #[cfg(windows)]
+        match Self::open_libusb0_filtered(filter) {
+            Ok(device) => return Ok(device),
+            Err(UsbError::NotFound) => {}
+            Err(e) => {
+                if nusb_err.is_none() {
+                    nusb_err = Some(e);
+                }
+            }
+        }
         match Self::open_libusb_filtered(filter) {
             Ok(device) => Ok(device),
             Err(UsbError::NotFound) => Err(nusb_err.unwrap_or(UsbError::NotFound)),
@@ -155,8 +180,46 @@ impl K40Device {
         }
     }
 
-    /// Opens a K40 with libusb through `rusb`. This works with the
-    /// libusb-win32 and libusbK drivers on Windows.
+    /// Opens a K40 with the libusb-win32 driver through `libusb0.dll`.
+    #[cfg(windows)]
+    fn open_libusb0_filtered(filter: &UsbFilter) -> Result<Self, UsbError> {
+        let handle = libusb0::open_filtered(filter.bus_id.as_deref(), filter.address)?;
+        if let Some(version) = filter.chip_version {
+            // CH341 chip version: vendor control read 0x95, two bytes
+            // (little endian), as CH341GetVerIC in MeerK40t.
+            let mut data = [0u8; 2];
+            let n = handle.control_read(0xC0, 0x95, 0, 0, &mut data, Duration::from_millis(500))?;
+            let found = if n < 2 {
+                0
+            } else {
+                u16::from_le_bytes(data)
+            };
+            if found != version {
+                return Err(UsbError::NotFound);
+            }
+        }
+        // Request that K40 Whisperer sends to the CH340 before use
+        // (bmRequestType 0x40, bRequest 177, wValue 0x0102, no data).
+        handle
+            .control_write(0x40, 177, 0x0102, 0, &[], Duration::from_millis(2000))
+            .map_err(|e| {
+                UsbError::Usb(tr_fmt!(
+                    "El K40 no aceptó la petición USB de inicio (177): {}",
+                    e
+                ))
+            })?;
+        Ok(Self {
+            backend: Backend::Libusb0(handle),
+            timeout: Duration::from_millis(DEFAULT_TIMEOUT_MS),
+            n_timeouts: DEFAULT_N_TIMEOUTS,
+            job_unfinished: false,
+            sent_egv: false,
+            filter: filter.clone(),
+        })
+    }
+
+    /// Opens a K40 with libusb 1.0 through `rusb`. This works with the
+    /// libusbK and WinUSB drivers on Windows.
     fn open_libusb_filtered(filter: &UsbFilter) -> Result<Self, UsbError> {
         let devices = rusb::devices().map_err(libusb_error)?;
         for device in devices.iter() {
@@ -517,6 +580,8 @@ impl Transport for K40Device {
                     .transfer_blocking(packet.to_vec().into(), self.timeout);
                 completion.status.map_err(transfer_error)
             }
+            #[cfg(windows)]
+            Backend::Libusb0(handle) => handle.bulk_write(WRITE_ADDR, packet, self.timeout),
             Backend::Libusb { handle, .. } => handle
                 .write_bulk(WRITE_ADDR, packet, self.timeout)
                 .map(|_| ())
@@ -535,6 +600,16 @@ impl Transport for K40Device {
                 completion.status.map_err(transfer_error)?;
                 let data = &completion.buffer[..];
                 let n = data.len().min(buf.len());
+                buf[..n].copy_from_slice(&data[..n]);
+                Ok(n)
+            }
+            #[cfg(windows)]
+            Backend::Libusb0(handle) => {
+                // Request whole 64-byte packets, as the other backends do.
+                let request = buf.len().div_ceil(64) * 64;
+                let mut data = vec![0u8; request];
+                let n = handle.bulk_read(READ_ADDR, &mut data, self.timeout)?;
+                let n = n.min(buf.len());
                 buf[..n].copy_from_slice(&data[..n]);
                 Ok(n)
             }

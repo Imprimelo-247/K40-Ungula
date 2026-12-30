@@ -6,6 +6,8 @@
 //! SPDX-License-Identifier: GPL-3.0-or-later
 
 pub mod device;
+#[cfg(windows)]
+mod libusb0;
 pub mod protocol;
 
 pub use device::{K40Device, K40_PRODUCT_ID, K40_VENDOR_ID, UsbFilter, find_k40_devices, reset_usb};

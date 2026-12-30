@@ -15,8 +15,9 @@ G-code a EGV. Es un port a Rust de [K40 Whisperer](https://www.scorchworks.com/K
 - Windows 10/11.
 - Para hablar con el láser, el K40 necesita un driver compatible instalado con
   [Zadig](https://zadig.akeo.ie/) (CH340, `1a86:5512`): **WinUSB**, **libusb-win32**
-  o **libusbK**. K40 Úngula usa `nusb` para WinUSB y `rusb` (libusb) para
-  libusb-win32 y libusbK.
+  o **libusbK**. K40 Úngula usa `nusb` para WinUSB, `rusb` (libusb) para
+  libusbK y WinUSB, y `libusb0.dll` para libusb-win32 (el mismo que usan K40
+  Whisperer y MeerK40t).
 - Para compilar: Rust reciente con soporte de *edition 2024* (probado con Cargo 1.99).
 
 ## Compilar
@@ -81,7 +82,7 @@ Instrucciones en [Plugin/README.md](Plugin/README.md).
 | `crates/k40-core` | Lógica sin interfaz: SVG, DXF, G-code, EGV, velocidades, rutas, trabajos |
 | `crates/k40-cli` | Binario `k40` (clap) |
 | `crates/k40-gui` | Aplicación egui `k40-ungula` |
-| `crates/k40-usb` | Protocolo USB del K40 con `nusb` (WinUSB) y `rusb` (libusb) |
+| `crates/k40-usb` | Protocolo USB del K40 con `nusb` (WinUSB), `rusb` (libusb) y `libusb0.dll` (libusb-win32) |
 | `crates/k40-i18n` | Traducciones (es / en) |
 | `Plugin/` | Plugin opcional de TraceDraw y su documentación |
 | `scripts/` | Generadores de fixtures de pruebas |
