@@ -8226,9 +8226,15 @@ impl K40App {
             return;
         };
         let mut choice: Option<bool> = None;
-        egui::Modal::new(egui::Id::unique("settings_save_prompt")).show(ctx, |ui| {
-            ui.set_width(320.0);
-            ui.spacing_mut().item_spacing.y = 8.0;
+        egui::Modal::new(egui::Id::unique("settings_save_prompt"))
+            .frame(
+                egui::Frame::popup(&ctx.global_style())
+                    .inner_margin(egui::Margin::same(22))
+                    .corner_radius(14.0),
+            )
+            .show(ctx, |ui| {
+            ui.set_width(360.0);
+            ui.spacing_mut().item_spacing.y = 10.0;
             ui.label(
                 egui::RichText::new(tr("¿Guardar los cambios realizados?"))
                     .strong()
@@ -8242,17 +8248,17 @@ impl K40App {
                 .size(12.0)
                 .color(TEXT_MUTED),
             );
-            ui.add_space(6.0);
+            ui.add_space(10.0);
             let row_w = ui.available_width();
             ui.allocate_ui_with_layout(
-                egui::vec2(row_w, 30.0),
+                egui::vec2(row_w, 32.0),
                 egui::Layout::right_to_left(egui::Align::Center),
                 |ui| {
                     if pill_button(
                         ui,
-                        92.0,
-                        30.0,
-                        15.0,
+                        96.0,
+                        32.0,
+                        16.0,
                         BtnKind::Dark,
                         Icon::None,
                         tr("Guardar"),
@@ -8262,9 +8268,9 @@ impl K40App {
                     }
                     if pill_button(
                         ui,
-                        96.0,
-                        30.0,
-                        15.0,
+                        100.0,
+                        32.0,
+                        16.0,
                         BtnKind::Light,
                         Icon::None,
                         tr("Descartar"),
