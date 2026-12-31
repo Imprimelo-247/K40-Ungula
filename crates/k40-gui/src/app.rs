@@ -4975,25 +4975,10 @@ impl K40App {
                 });
 
                 ui.menu_button(tr("Ayuda"), |ui| {
-                    scrollable_menu(ui, |ui| {
-                    if ui.button(tr("Acerca de (correo)")).clicked() {
+                    if ui.button(tr("Acerca de K40 Úngula")).clicked() {
                         ui.close();
                         self.show_about = true;
                     }
-                    ui.separator();
-                    if ui.button(tr("Página web de K40 Whisperer")).clicked() {
-                        ui.close();
-                        ctx.open_url(egui::OpenUrl::new_tab(
-                            "https://www.scorchworks.com/K40whisperer/k40whisperer.html",
-                        ));
-                    }
-                    if ui.button(tr("Manual (página web)")).clicked() {
-                        ui.close();
-                        ctx.open_url(egui::OpenUrl::new_tab(
-                            "https://www.scorchworks.com/K40whisperer/k40w_manual.html",
-                        ));
-                    }
-                    });
                 });
                 ui.separator();
                 let can_undo = !self.undo_stack.is_empty();

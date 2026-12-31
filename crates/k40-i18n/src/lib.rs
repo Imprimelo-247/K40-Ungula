@@ -290,9 +290,6 @@ fn english(key: &'static str) -> &'static str {
         "Ajustes rotativos <F4>" => "Rotary settings <F4>",
         "Ajustes avanzados <F6>" => "Advanced settings <F6>",
         "Ayuda" => "Help",
-        "Acerca de (correo)" => "About (email)",
-        "Página web de K40 Whisperer" => "K40 Whisperer website",
-        "Manual (página web)" => "Manual (website)",
         "Conectado" => "Connected",
         "Sin conexión" => "Disconnected",
 
