@@ -107,6 +107,21 @@ fn scrollable_menu<R>(
         .inner
 }
 
+/// Scroll area for window contents: the window grows with the content up to
+/// `max_height` and then shows a vertical scroll bar instead of squeezing it.
+fn window_scroll<R>(
+    ui: &mut egui::Ui,
+    id_salt: &str,
+    max_height: f32,
+    add_contents: impl FnOnce(&mut egui::Ui) -> R,
+) -> R {
+    egui::ScrollArea::vertical()
+        .id_salt(id_salt)
+        .max_height(max_height)
+        .show(ui, add_contents)
+        .inner
+}
+
 /// Paints a crisp 16x16 rounded checkbox with a smooth, optically balanced
 /// checkmark when `checked` is true.
 fn paint_checkbox_box(
@@ -1836,9 +1851,10 @@ fn strip_drag_visuals(ui: &mut egui::Ui, color: egui::Color32, height: f32) {
         w.bg_stroke = egui::Stroke::NONE;
         w.expansion = 0.0;
     }
-    // Selected text takes its color from `selection.stroke.color`; keep the
-    // entry color so the number stays visible when it is selected.
-    v.selection.stroke = egui::Stroke::new(1.0, color);
+    // Focused text edits outline themselves with `selection.stroke`; a zero
+    // width keeps the outer pill border as the only outline. The color stays
+    // so selected text remains visible.
+    v.selection.stroke = egui::Stroke::new(0.0, color);
     ui.spacing_mut().button_padding = egui::vec2(0.0, 0.0);
     ui.spacing_mut().interact_size = egui::vec2(0.0, height);
 }
@@ -5867,8 +5883,25 @@ impl K40App {
                         12.5,
                     );
                     ui.horizontal(|ui| {
-                        ui.label(
-                            egui::RichText::new(tr("Aceleración forzada (0 = auto)")).size(12.5),
+                        let pill_w = 52.0;
+                        let gap = ui.spacing().item_spacing.x;
+                        let label_w = (ui.available_width() - pill_w - gap).max(80.0);
+                        ui.allocate_ui_with_layout(
+                            egui::vec2(label_w, 26.0),
+                            egui::Layout::left_to_right(egui::Align::Center),
+                            |ui| {
+                                ui.set_max_width(label_w);
+                                ui.add(
+                                    egui::Label::new(
+                                        egui::RichText::new(
+                                            tr("Aceleración forzada (0 = auto)")
+                                                .replace(" (", "\n("),
+                                        )
+                                        .size(12.5),
+                                    )
+                                    .wrap(),
+                                );
+                            },
                         );
                         ui.with_layout(
                             egui::Layout::right_to_left(egui::Align::Center),
@@ -5876,7 +5909,7 @@ impl K40App {
                                 pill_drag_u32_ranged(
                                     ui,
                                     &mut self.settings.acceleration,
-                                    52.0,
+                                    pill_w,
                                     26.0,
                                     0.1,
                                     0..=4,
@@ -6970,11 +7003,10 @@ impl K40App {
         let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Ajustes generales"))
             .open(&mut open)
-            .resizable(false)
+            .auto_sized()
             .collapsible(false)
-            .max_height(max_h)
-            .vscroll(true)
             .show(ctx, |ui| {
+            window_scroll(ui, "general_scroll", (max_h - 96.0).max(160.0), |ui| {
                 ui.spacing_mut().item_spacing.y = 8.0;
                 egui::Grid::new("general_grid")
                     .num_columns(2)
@@ -7404,6 +7436,7 @@ impl K40App {
                     },
                 );
             });
+            });
         self.show_general = open && !close;
     }
 
@@ -7417,11 +7450,10 @@ impl K40App {
         let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Ajustes de raster"))
             .open(&mut open)
-            .resizable(false)
+            .auto_sized()
             .collapsible(false)
-            .max_height(max_h)
-            .vscroll(true)
             .show(ctx, |ui| {
+            window_scroll(ui, "raster_scroll", (max_h - 96.0).max(160.0), |ui| {
                 ui.spacing_mut().item_spacing.y = 8.0;
                 egui::Grid::new("raster_grid")
                     .num_columns(2)
@@ -7605,6 +7637,7 @@ impl K40App {
                     },
                 );
             });
+            });
         if reset {
             let defaults = JobSettings::default();
             self.settings.raster_step_in = defaults.raster_step_in;
@@ -7630,11 +7663,10 @@ impl K40App {
         let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Ajustes rotativos"))
             .open(&mut open)
-            .resizable(false)
+            .auto_sized()
             .collapsible(false)
-            .max_height(max_h)
-            .vscroll(true)
             .show(ctx, |ui| {
+            window_scroll(ui, "rotary_scroll", (max_h - 96.0).max(160.0), |ui| {
                 ui.spacing_mut().item_spacing.y = 8.0;
                 egui::Grid::new("rotary_grid")
                     .num_columns(2)
@@ -7704,6 +7736,7 @@ impl K40App {
                     },
                 );
             });
+            });
         self.show_rotary = open && !close;
     }
 
@@ -7714,11 +7747,10 @@ impl K40App {
         let mut close = false;
         let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Informe del trabajo"))
-            .resizable(false)
+            .auto_sized()
             .collapsible(false)
-            .max_height(max_h)
-            .vscroll(true)
             .show(ctx, |ui| {
+            window_scroll(ui, "report_scroll", (max_h - 96.0).max(160.0), |ui| {
                 ui.label(text);
                 ui.separator();
                 let row_w = ui.available_width();
@@ -7740,6 +7772,7 @@ impl K40App {
                         }
                     },
                 );
+            });
             });
         if close {
             self.report_text = None;
@@ -7922,11 +7955,10 @@ impl K40App {
         let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Trazar contorno"))
             .open(&mut open)
-            .resizable(false)
+            .auto_sized()
             .collapsible(false)
-            .max_height(max_h)
-            .vscroll(true)
             .show(ctx, |ui| {
+            window_scroll(ui, "trace_scroll", (max_h - 96.0).max(160.0), |ui| {
                 ui.spacing_mut().item_spacing.y = 8.0;
                 egui::Grid::new("trace_grid")
                     .num_columns(2)
@@ -8020,6 +8052,7 @@ impl K40App {
                     },
                 );
             });
+            });
         if cancel {
             open = false;
         }
@@ -8039,11 +8072,10 @@ impl K40App {
         let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Acerca de K40 Úngula"))
             .open(&mut open)
-            .resizable(false)
+            .auto_sized()
             .collapsible(false)
-            .max_height(max_h)
-            .vscroll(true)
             .show(ctx, |ui| {
+            window_scroll(ui, "about_scroll", (max_h - 96.0).max(160.0), |ui| {
                 ui.spacing_mut().item_spacing.y = 6.0;
                 if let Some(logo) = &self.logo {
                     let size = logo.resolution_vec2();
@@ -8060,6 +8092,7 @@ impl K40App {
                     "Portado a Rust desde K40 Whisperer de Scorch (www.scorchworks.com).",
                 ));
                 ui.label(egui::RichText::new(tr("Licencia GPL-3.0.")).color(TEXT_MUTED));
+            });
             });
         self.show_about = open;
     }
