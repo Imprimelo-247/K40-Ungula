@@ -7003,7 +7003,8 @@ impl K40App {
         let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Ajustes generales"))
             .open(&mut open)
-            .auto_sized()
+            .resizable(false)
+            .default_size([340.0, max_h])
             .collapsible(false)
             .show(ctx, |ui| {
             window_scroll(ui, "general_scroll", (max_h - 96.0).max(160.0), |ui| {
@@ -7450,7 +7451,8 @@ impl K40App {
         let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Ajustes de raster"))
             .open(&mut open)
-            .auto_sized()
+            .resizable(false)
+            .default_size([340.0, max_h])
             .collapsible(false)
             .show(ctx, |ui| {
             window_scroll(ui, "raster_scroll", (max_h - 96.0).max(160.0), |ui| {
@@ -7663,7 +7665,8 @@ impl K40App {
         let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Ajustes rotativos"))
             .open(&mut open)
-            .auto_sized()
+            .resizable(false)
+            .default_size([340.0, max_h])
             .collapsible(false)
             .show(ctx, |ui| {
             window_scroll(ui, "rotary_scroll", (max_h - 96.0).max(160.0), |ui| {
@@ -7747,7 +7750,8 @@ impl K40App {
         let mut close = false;
         let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Informe del trabajo"))
-            .auto_sized()
+            .resizable(false)
+            .default_size([340.0, max_h])
             .collapsible(false)
             .show(ctx, |ui| {
             window_scroll(ui, "report_scroll", (max_h - 96.0).max(160.0), |ui| {
@@ -7955,7 +7959,8 @@ impl K40App {
         let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Trazar contorno"))
             .open(&mut open)
-            .auto_sized()
+            .resizable(false)
+            .default_size([340.0, max_h])
             .collapsible(false)
             .show(ctx, |ui| {
             window_scroll(ui, "trace_scroll", (max_h - 96.0).max(160.0), |ui| {
@@ -8072,7 +8077,8 @@ impl K40App {
         let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
         egui::Window::new(tr("Acerca de K40 Úngula"))
             .open(&mut open)
-            .auto_sized()
+            .resizable(false)
+            .default_size([340.0, max_h])
             .collapsible(false)
             .show(ctx, |ui| {
             window_scroll(ui, "about_scroll", (max_h - 96.0).max(160.0), |ui| {
