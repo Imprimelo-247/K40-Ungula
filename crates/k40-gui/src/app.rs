@@ -381,6 +381,14 @@ enum StatusKind {
     Busy,
 }
 
+/// Settings window that is asking whether to save its changes.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum SettingsKind {
+    General,
+    Raster,
+    Rotary,
+}
+
 /// One operation, as the buttons and the "Guardar EGV" menu offer them.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Operation {
@@ -1202,7 +1210,7 @@ fn recover_head_to_start(
 }
 
 /// Settings saved in the user configuration folder.
-#[derive(serde::Serialize, serde::Deserialize)]
+#[derive(serde::Serialize, serde::Deserialize, PartialEq)]
 #[serde(default)]
 struct AppSettings {
     job: JobSettings,
@@ -1826,6 +1834,42 @@ fn jog_button(ui: &mut egui::Ui, size: [f32; 2], kind: JogIcon) -> egui::Respons
     response
 }
 
+/// Fields edited by the raster settings window.
+fn raster_settings_differ(a: &JobSettings, b: &JobSettings) -> bool {
+    a.raster_step_in != b.raster_step_in
+        || a.raster_dpi != b.raster_dpi
+        || a.halftone != b.halftone
+        || a.halftone_dpi != b.halftone_dpi
+        || a.bezier_m1 != b.bezier_m1
+        || a.bezier_m2 != b.bezier_m2
+        || a.bezier_weight != b.bezier_weight
+        || a.engrave_up != b.engrave_up
+}
+
+fn restore_raster_settings(dst: &mut JobSettings, src: &JobSettings) {
+    dst.raster_step_in = src.raster_step_in;
+    dst.raster_dpi = src.raster_dpi;
+    dst.halftone = src.halftone;
+    dst.halftone_dpi = src.halftone_dpi;
+    dst.bezier_m1 = src.bezier_m1;
+    dst.bezier_m2 = src.bezier_m2;
+    dst.bezier_weight = src.bezier_weight;
+    dst.engrave_up = src.engrave_up;
+}
+
+/// Fields edited by the rotary settings window.
+fn rotary_settings_differ(a: &JobSettings, b: &JobSettings) -> bool {
+    a.rotary != b.rotary
+        || a.rotary_scale != b.rotary_scale
+        || a.rotary_rapid_speed != b.rotary_rapid_speed
+}
+
+fn restore_rotary_settings(dst: &mut JobSettings, src: &JobSettings) {
+    dst.rotary = src.rotary;
+    dst.rotary_scale = src.rotary_scale;
+    dst.rotary_rapid_speed = src.rotary_rapid_speed;
+}
+
 fn length_unit_label(units_mm: bool) -> &'static str {
     if units_mm { "mm" } else { "in" }
 }
@@ -2155,6 +2199,12 @@ pub struct K40App {
     show_rotary: bool,
     show_trace: bool,
     show_about: bool,
+    /// Settings window waiting for the save/discard answer.
+    save_prompt: Option<SettingsKind>,
+    /// Settings when each window was opened, to detect unsaved changes.
+    general_baseline: Option<AppSettings>,
+    raster_baseline: Option<JobSettings>,
+    rotary_baseline: Option<JobSettings>,
     post_home: bool,
     post_beep: bool,
     post_disp: bool,
@@ -2248,6 +2298,10 @@ impl K40App {
             show_rotary: false,
             show_trace: false,
             show_about: false,
+            save_prompt: None,
+            general_baseline: None,
+            raster_baseline: None,
+            rotary_baseline: None,
             post_home: false,
             post_beep: false,
             post_disp: false,
@@ -2380,6 +2434,13 @@ impl K40App {
                 StatusKind::Error,
             ),
         }
+    }
+
+    /// Saves the settings and marks them as the baseline of the open general
+    /// window, so closing it later does not ask to save again.
+    fn save_general_settings(&mut self) {
+        self.save_settings();
+        self.general_baseline = Some(self.snapshot_settings());
     }
 
     /// Saves the settings in the user configuration folder.
@@ -6983,6 +7044,9 @@ impl K40App {
         if !self.show_general {
             return;
         }
+        if self.general_baseline.is_none() {
+            self.general_baseline = Some(self.snapshot_settings());
+        }
         let mut open = true;
         let mut close = false;
         let max_h = (ctx.content_rect().height() - 80.0).max(280.0);
@@ -7069,7 +7133,7 @@ impl K40App {
                         }
                         if let Some(dir) = dialog.pick_folder() {
                             self.default_open_dir = dir.display().to_string();
-                            self.save_settings();
+                            self.save_general_settings();
                         }
                     }
                     if ui
@@ -7080,7 +7144,7 @@ impl K40App {
                         .clicked()
                     {
                         self.default_open_dir.clear();
-                        self.save_settings();
+                        self.save_general_settings();
                     }
                 });
                 if !self.default_open_dir.trim().is_empty()
@@ -7108,7 +7172,7 @@ impl K40App {
                     )
                     .changed()
                     {
-                        self.save_settings();
+                        self.save_general_settings();
                     }
                     if styled_checkbox(
                         ui,
@@ -7118,7 +7182,7 @@ impl K40App {
                     )
                     .changed()
                     {
-                        self.save_settings();
+                        self.save_general_settings();
                     }
                 });
                 let default_dir = default_spool_dir()
@@ -7143,7 +7207,7 @@ impl K40App {
                         }
                         if let Some(dir) = dialog.pick_folder() {
                             self.tracedraw_dir = dir.display().to_string();
-                            self.save_settings();
+                            self.save_general_settings();
                         }
                     }
                     if ui
@@ -7154,7 +7218,7 @@ impl K40App {
                         .clicked()
                     {
                         self.tracedraw_dir.clear();
-                        self.save_settings();
+                        self.save_general_settings();
                     }
                 });
                 ui.horizontal(|ui| {
@@ -7396,7 +7460,7 @@ impl K40App {
                                 tr("Guardar"),
                                 12.5,
                             ) {
-                                self.save_settings();
+                                self.save_general_settings();
                             }
                         },
                     );
@@ -7423,12 +7487,27 @@ impl K40App {
                 );
             });
             });
-        self.show_general = open && !close;
+        if open && !close {
+            self.show_general = true;
+        } else if self
+            .general_baseline
+            .as_ref()
+            .is_some_and(|base| *base != self.snapshot_settings())
+        {
+            self.save_prompt = Some(SettingsKind::General);
+            self.show_general = true;
+        } else {
+            self.show_general = false;
+            self.general_baseline = None;
+        }
     }
 
     fn raster_window(&mut self, ctx: &egui::Context) {
         if !self.show_raster {
             return;
+        }
+        if self.raster_baseline.is_none() {
+            self.raster_baseline = Some(self.settings.clone());
         }
         let mut open = true;
         let mut close = false;
@@ -7611,6 +7690,19 @@ impl K40App {
                         }
                         if pill_button(
                             ui,
+                            88.0,
+                            32.0,
+                            16.0,
+                            BtnKind::Light,
+                            Icon::None,
+                            tr("Guardar"),
+                            12.5,
+                        ) {
+                            self.save_settings();
+                            self.raster_baseline = Some(self.settings.clone());
+                        }
+                        if pill_button(
+                            ui,
                             112.0,
                             32.0,
                             16.0,
@@ -7638,12 +7730,27 @@ impl K40App {
             self.raster_length = None;
             self.times_dirty = true;
         }
-        self.show_raster = open && !close;
+        if open && !close {
+            self.show_raster = true;
+        } else if self
+            .raster_baseline
+            .as_ref()
+            .is_some_and(|base| raster_settings_differ(base, &self.settings))
+        {
+            self.save_prompt = Some(SettingsKind::Raster);
+            self.show_raster = true;
+        } else {
+            self.show_raster = false;
+            self.raster_baseline = None;
+        }
     }
 
     fn rotary_window(&mut self, ctx: &egui::Context) {
         if !self.show_rotary {
             return;
+        }
+        if self.rotary_baseline.is_none() {
+            self.rotary_baseline = Some(self.settings.clone());
         }
         let mut open = true;
         let mut close = false;
@@ -7721,11 +7828,36 @@ impl K40App {
                         ) {
                             close = true;
                         }
+                        if pill_button(
+                            ui,
+                            88.0,
+                            32.0,
+                            16.0,
+                            BtnKind::Light,
+                            Icon::None,
+                            tr("Guardar"),
+                            12.5,
+                        ) {
+                            self.save_settings();
+                            self.rotary_baseline = Some(self.settings.clone());
+                        }
                     },
                 );
             });
             });
-        self.show_rotary = open && !close;
+        if open && !close {
+            self.show_rotary = true;
+        } else if self
+            .rotary_baseline
+            .as_ref()
+            .is_some_and(|base| rotary_settings_differ(base, &self.settings))
+        {
+            self.save_prompt = Some(SettingsKind::Rotary);
+            self.show_rotary = true;
+        } else {
+            self.show_rotary = false;
+            self.rotary_baseline = None;
+        }
     }
 
     fn report_window(&mut self, ctx: &egui::Context) {
@@ -8087,6 +8219,99 @@ impl K40App {
             });
         self.show_about = open;
     }
+
+    /// Small dialog shown when a settings window closes with unsaved changes.
+    fn save_prompt_dialog(&mut self, ctx: &egui::Context) {
+        let Some(kind) = self.save_prompt else {
+            return;
+        };
+        let mut choice: Option<bool> = None;
+        egui::Modal::new(egui::Id::unique("settings_save_prompt")).show(ctx, |ui| {
+            ui.set_width(320.0);
+            ui.spacing_mut().item_spacing.y = 8.0;
+            ui.label(
+                egui::RichText::new(tr("¿Guardar los cambios realizados?"))
+                    .strong()
+                    .color(TEXT_MAIN)
+                    .size(14.0),
+            );
+            ui.label(
+                egui::RichText::new(tr(
+                    "Si los descartas, los ajustes vuelven a como estaban antes de abrir esta ventana.",
+                ))
+                .size(12.0)
+                .color(TEXT_MUTED),
+            );
+            ui.add_space(6.0);
+            let row_w = ui.available_width();
+            ui.allocate_ui_with_layout(
+                egui::vec2(row_w, 30.0),
+                egui::Layout::right_to_left(egui::Align::Center),
+                |ui| {
+                    if pill_button(
+                        ui,
+                        92.0,
+                        30.0,
+                        15.0,
+                        BtnKind::Dark,
+                        Icon::None,
+                        tr("Guardar"),
+                        12.5,
+                    ) {
+                        choice = Some(true);
+                    }
+                    if pill_button(
+                        ui,
+                        96.0,
+                        30.0,
+                        15.0,
+                        BtnKind::Light,
+                        Icon::None,
+                        tr("Descartar"),
+                        12.5,
+                    ) {
+                        choice = Some(false);
+                    }
+                },
+            );
+        });
+        let Some(save) = choice else {
+            return;
+        };
+        match kind {
+            SettingsKind::General => {
+                if save {
+                    self.save_settings();
+                } else if let Some(base) = self.general_baseline.take() {
+                    self.apply_settings(base);
+                }
+                self.general_baseline = None;
+                self.show_general = false;
+            }
+            SettingsKind::Raster => {
+                if save {
+                    self.save_settings();
+                } else if let Some(base) = self.raster_baseline.take() {
+                    restore_raster_settings(&mut self.settings, &base);
+                    self.raster_length = None;
+                }
+                self.raster_baseline = None;
+                self.show_raster = false;
+            }
+            SettingsKind::Rotary => {
+                if save {
+                    self.save_settings();
+                } else if let Some(base) = self.rotary_baseline.take() {
+                    restore_rotary_settings(&mut self.settings, &base);
+                }
+                self.rotary_baseline = None;
+                self.show_rotary = false;
+            }
+        }
+        self.times_dirty = true;
+        self.sim.dirty = true;
+        self.save_prompt = None;
+    }
 }
 
 impl eframe::App for K40App {
@@ -8146,6 +8371,7 @@ impl eframe::App for K40App {
         self.report_window(&ctx);
         self.about_window(&ctx);
         self.simulation_window(&ctx);
+        self.save_prompt_dialog(&ctx);
 
         let after_raster = self.raster_fingerprint();
         if after_raster != before_raster {

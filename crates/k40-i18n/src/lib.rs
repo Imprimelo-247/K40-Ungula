@@ -389,7 +389,12 @@ fn english(key: &'static str) -> &'static str {
         }
         "Archivo de configuración" => "Configuration file",
         "Guardar" => "Save",
+        "Descartar" => "Discard",
         "Cerrar" => "Close",
+        "¿Guardar los cambios realizados?" => "Save the changes you made?",
+        "Si los descartas, los ajustes vuelven a como estaban antes de abrir esta ventana." => {
+            "If you discard them, the settings go back to how they were before you opened this window."
+        }
 
         // Raster settings window.
         "Ajustes de raster" => "Raster settings",
